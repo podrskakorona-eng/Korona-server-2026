@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Proizvodnja - Pregled naloga</title>
+  <title>Proizvodnja - Sustav</title>
   <style>
     :root {
       --primary: #2563eb;
@@ -12,12 +12,15 @@
       --success-hover: #15803d;
       --danger: #dc2626;
       --danger-hover: #b91c1c;
+      --secondary: #475569;
+      --secondary-hover: #334155;
       --bg: #f1f5f9;
       --card: #ffffff;
       --border: #e2e8f0;
       --text: #1e293b;
       --muted: #64748b;
       --changed-bg: #fefce8;
+      --admin-row-bg: #fffbeb;
     }
 
     * { box-sizing: border-box; }
@@ -32,46 +35,66 @@
     .container {
       max-width: 1050px;
       margin: 0 auto;
+    }
+
+    /* --- LOGIN EKRAN --- */
+    .login-card {
+      max-width: 420px;
+      margin: 60px auto;
       background: var(--card);
-      border-radius: 12px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
-      padding: 25px 30px;
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      padding: 35px 30px;
+      text-align: center;
     }
 
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 2px solid var(--border);
-      padding-bottom: 15px;
-      margin-bottom: 20px;
-      flex-wrap: wrap;
-      gap: 12px;
+    .login-card h2 {
+      margin: 0 0 8px 0;
+      font-size: 1.6rem;
+      color: #0f172a;
     }
 
-    .header h2 { margin: 0; font-size: 1.5rem; color: #0f172a; }
-
-    .login-box {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      flex-wrap: wrap;
+    .login-card p {
+      margin: 0 0 24px 0;
+      color: var(--muted);
+      font-size: 0.95rem;
     }
 
-    select, input[type="password"], input[type="text"] {
-      padding: 10px 14px;
+    .form-group {
+      text-align: left;
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    select, input[type="password"], input[type="text"], textarea {
+      width: 100%;
+      padding: 11px 14px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       font-size: 0.95rem;
+      font-family: inherit;
       outline: none;
       background: white;
       transition: border-color 0.2s;
     }
 
-    select:focus, input[type="password"]:focus, input[type="text"]:focus {
+    select:focus, input[type="password"]:focus, input[type="text"]:focus, textarea:focus {
       border-color: var(--primary);
     }
 
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    /* --- GUMBI --- */
     button {
       padding: 10px 18px;
       border: none;
@@ -82,36 +105,135 @@
       transition: all 0.2s;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
     }
 
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
 
+    .btn-block { width: 100%; padding: 12px; font-size: 1rem; margin-top: 8px; }
     .btn-primary { background: var(--primary); color: white; }
     .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
-
     .btn-success { background: var(--success); color: white; }
     .btn-success:hover:not(:disabled) { background: var(--success-hover); }
-
     .btn-danger { background: var(--danger); color: white; }
     .btn-danger:hover:not(:disabled) { background: var(--danger-hover); }
+    .btn-secondary { background: var(--secondary); color: white; }
+    .btn-secondary:hover:not(:disabled) { background: var(--secondary-hover); }
 
+    /* --- STATUS PORUKE --- */
     .status-banner {
       padding: 12px 16px;
       border-radius: 8px;
       margin-bottom: 18px;
       font-weight: 500;
       display: none;
+      text-align: left;
     }
     .status-info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; display: block; }
     .status-ok { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; display: block; }
     .status-err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; display: block; }
 
-    .toolbar {
+    /* --- GLAVNA KARTICA (DASHBOARD I MODULI) --- */
+    .main-card {
+      background: var(--card);
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      padding: 25px 30px;
       display: none;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 15px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .topbar h2 { margin: 0; font-size: 1.45rem; color: #0f172a; }
+
+    .badge-user {
+      background: #e0e7ff;
+      color: #1e40af;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .badge-admin {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    /* --- DASHBOARD PLOČICE (GRID) --- */
+    .tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 20px;
+      margin-top: 10px;
+    }
+
+    .tile-btn {
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 20px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      color: var(--text);
+    }
+
+    .tile-btn:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(37, 99, 235, 0.12);
+    }
+
+    .tile-icon {
+      font-size: 2rem;
+      margin-bottom: 4px;
+    }
+
+    .tile-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .tile-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .tile-placeholder {
+      border-style: dashed;
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .tile-placeholder:hover {
+      border-color: var(--border);
+      background: #f8fafc;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* --- TOOLBAR I TABLICE --- */
+    .toolbar {
+      display: flex;
       justify-content: space-between;
       align-items: center;
       background: #f8fafc;
@@ -121,15 +243,6 @@
       margin-bottom: 15px;
       flex-wrap: wrap;
       gap: 10px;
-    }
-
-    .badge-user {
-      background: #e0e7ff;
-      color: #1e40af;
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-size: 0.85rem;
-      font-weight: 600;
     }
 
     .badge-unsaved {
@@ -147,6 +260,7 @@
       padding: 12px 14px;
       text-align: left;
       border-bottom: 1px solid var(--border);
+      vertical-align: top;
     }
     th {
       background-color: #f8fafc;
@@ -157,8 +271,10 @@
     }
     tr:hover { background-color: #f8fafc; }
     tr.row-modified { background-color: var(--changed-bg) !important; }
+    tr.row-admin-msg { background-color: var(--admin-row-bg); }
+    tr.row-admin-msg:hover { background-color: #fef3c7; }
 
-    .check-cell { text-align: center; width: 90px; }
+    .check-cell { text-align: center; width: 90px; vertical-align: middle; }
     input[type="checkbox"] {
       width: 20px;
       height: 20px;
@@ -167,57 +283,206 @@
     }
 
     .napomena-input { width: 100%; min-width: 220px; }
+
+    /* --- FORMA ZA NOVI KOMENTAR --- */
+    .comment-form-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 24px;
+    }
+
+    .comment-form-box h3 {
+      margin: 0 0 14px 0;
+      font-size: 1.1rem;
+      color: #0f172a;
+    }
+
+    .comment-text-cell {
+      white-space: pre-wrap;
+      max-width: 450px;
+      line-height: 1.4;
+    }
+
+    .badge-sender {
+      background: #e2e8f0;
+      color: #334155;
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    .badge-sender-admin {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
   </style>
 </head>
 <body>
 
 <div class="container">
-  <div class="header">
-    <h2>🏭 Proizvodnja — Pregled naloga</h2>
-    <div class="login-box" id="loginBox">
+
+  <!-- 1. LOGIN POGLED -->
+  <div class="login-card" id="viewLogin">
+    <h2>🏭 Prijava u sustav</h2>
+    <p>Odaberite korisnika i upišite lozinku za nastavak</p>
+
+    <div id="porukaLogin" class="status-banner"></div>
+
+    <div class="form-group">
+      <label for="partnerSelect">Korisnik / Kooperant</label>
       <select id="partnerSelect">
+        <option value="0">ADMIN</option>
         <option value="277580">EKOSEPICH</option>
       </select>
-      <input type="password" id="lozinka" placeholder="Upiši lozinku..." onkeydown="if(event.key==='Enter') ucitajNaloge()">
-      <button class="btn-primary" onclick="ucitajNaloge()">Učitaj tablicu</button>
+    </div>
+
+    <div class="form-group">
+      <label for="lozinka">Lozinka</label>
+      <input type="password" id="lozinka" placeholder="Upišite lozinku..." onkeydown="if(event.key==='Enter') prijaviSe()">
+    </div>
+
+    <button class="btn-primary btn-block" id="btnPrijava" onclick="prijaviSe()">Prijavi se</button>
+  </div>
+
+  <!-- 2. DASHBOARD (IZBORNIK S PLOČICAMA) -->
+  <div class="main-card" id="viewDashboard">
+    <div class="topbar">
+      <h2>📊 Glavni izbornik</h2>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <span id="dashKorisnikBadge" class="badge-user"></span>
+        <button class="btn-danger" onclick="zatvoriIOdjavi()">✖ Zatvori</button>
+      </div>
+    </div>
+
+    <div id="porukaDash" class="status-banner"></div>
+
+    <div class="tiles-grid" id="tilesGrid">
+      <!-- Pločica 1: Radni nalozi -->
+      <button class="tile-btn" onclick="otvoriRadneNaloge()">
+        <span class="tile-icon">📋</span>
+        <span class="tile-title">Radni nalozi</span>
+        <span class="tile-desc">Pregled, potvrda završetka i unos napomena za naloge</span>
+      </button>
+
+      <!-- Pločica 2: Napomene i komentari -->
+      <button class="tile-btn" onclick="otvoriKomentare()">
+        <span class="tile-icon">💬</span>
+        <span class="tile-title">Napomene i komentari</span>
+        <span class="tile-desc">Dodavanje novih poruka, obavijesti i napomena u bazu</span>
+      </button>
+
+      <!-- Rezervirano mjesto za buduće pločice -->
+      <div class="tile-btn tile-placeholder">
+        <span class="tile-icon">➕</span>
+        <span class="tile-title">Novi modul</span>
+        <span class="tile-desc">Prostor rezerviran za buduće opcije</span>
+      </div>
     </div>
   </div>
 
-  <div id="poruka" class="status-banner"></div>
-
-  <div class="toolbar" id="toolbar">
-    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-      <span id="aktivniKorisnik" class="badge-user"></span>
-      <span id="brojacPromjena" class="badge-unsaved" style="display:none;">Nespremljene promjene: 0</span>
+  <!-- 3. MODUL: RADNI NALOZI -->
+  <div class="main-card" id="viewNalozi">
+    <div class="topbar">
+      <h2>📋 Radni nalozi</h2>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <span id="naloziKorisnikBadge" class="badge-user"></span>
+        <button class="btn-secondary" onclick="povratakNaDashboard()">⬅ Izbornik</button>
+        <button class="btn-danger" onclick="zatvoriIOdjavi()">✖ Zatvori</button>
+      </div>
     </div>
-    <div style="display:flex; gap:10px;">
-      <button class="btn-success" id="btnSpremiSve" onclick="spremiSvePromjene()" disabled>💾 Spremi promjene</button>
-      <button class="btn-danger" onclick="zatvoriPregled()">✖ Zatvori</button>
+
+    <div id="porukaNalozi" class="status-banner"></div>
+
+    <div class="toolbar">
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <button class="btn-primary" onclick="ucitajNaloge()">🔄 Osvježi tablicu</button>
+        <span id="brojacPromjena" class="badge-unsaved" style="display:none;">Nespremljene promjene: 0</span>
+      </div>
+      <div>
+        <button class="btn-success" id="btnSpremiSve" onclick="spremiSvePromjene()" disabled>💾 Spremi promjene</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="tablica">
+        <thead>
+          <tr>
+            <th>RN ID</th>
+            <th>Oznaka RN</th>
+            <th class="check-cell">Gotovo</th>
+            <th>Napomena</th>
+          </tr>
+        </thead>
+        <tbody id="tijeloTablice"></tbody>
+      </table>
     </div>
   </div>
 
-  <div class="table-wrap">
-    <table id="tablica" style="display:none;">
-      <thead>
-        <tr>
-          <th>RN ID</th>
-          <th>Oznaka RN</th>
-          <th class="check-cell">Gotovo</th>
-          <th>Napomena</th>
-        </tr>
-      </thead>
-      <tbody id="tijeloTablice"></tbody>
-    </table>
+  <!-- 4. MODUL: NAPOMENE I KOMENTARI -->
+  <div class="main-card" id="viewKomentari">
+    <div class="topbar">
+      <h2>💬 Napomene i komentari</h2>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <span id="komentariKorisnikBadge" class="badge-user"></span>
+        <button class="btn-secondary" onclick="povratakNaDashboard()">⬅ Izbornik</button>
+        <button class="btn-danger" onclick="zatvoriIOdjavi()">✖ Zatvori</button>
+      </div>
+    </div>
+
+    <div id="porukaKomentari" class="status-banner"></div>
+
+    <div class="comment-form-box">
+      <h3>➕ Novi zapis u bazu</h3>
+      <div class="form-group">
+        <label for="komentarNaslov">Predmet / Broj radnog naloga (opcionalno)</label>
+        <input type="text" id="komentarNaslov" maxlength="150" placeholder="npr. RN-2026-045 ili Opća obavijest...">
+      </div>
+      <div class="form-group">
+        <label for="komentarTekst">Tekst napomene / komentara *</label>
+        <textarea id="komentarTekst" placeholder="Upišite poruku koja će se spremiti kao novi red u Access..."></textarea>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn-success" id="btnSpremiKomentar" onclick="spremiNoviKomentar()">💾 Spremi novi zapis</button>
+        <button class="btn-primary" onclick="ucitajKomentare()">🔄 Osvježi popis</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 145px;">Datum i vrijeme</th>
+            <th style="width: 130px;">Korisnik</th>
+            <th style="width: 200px;">Predmet / RN</th>
+            <th>Napomena / Komentar</th>
+          </tr>
+        </thead>
+        <tbody id="tijeloKomentara"></tbody>
+      </table>
+    </div>
   </div>
+
 </div>
 
 <script>
   const SERVER_URL = "https://obtain-reenact-foyer.ngrok-free.dev";
 
+  let sesija = {
+    partnerId: null,
+    partnerNaziv: "",
+    lozinka: "",
+    isAdmin: false
+  };
+
   let pocetnoStanje = {};
   let izmijenjeniIdovi = new Set();
 
-  // Ucitava popis kooperanata direktno iz Access baze pri otvaranju stranice
+  // Učitava popis korisnika pri otvaranju stranice
   window.addEventListener("DOMContentLoaded", async () => {
     try {
       const resp = await fetch(`${SERVER_URL}/partneri`, {
@@ -237,16 +502,139 @@
         }
       }
     } catch (e) {
-      // Ako server trenutno spava, ostaje zadana opcija EKOSEPICH
+      // Ostaju zadane opcije ADMIN i EKOSEPICH ako server trenutno spava
     }
   });
 
-  function prikaziPoruku(tekst, tip) {
-    const el = document.getElementById("poruka");
+  function prikaziPogled(naziv) {
+    document.getElementById("viewLogin").style.display = (naziv === "login") ? "block" : "none";
+    document.getElementById("viewDashboard").style.display = (naziv === "dashboard") ? "block" : "none";
+    document.getElementById("viewNalozi").style.display = (naziv === "nalozi") ? "block" : "none";
+    document.getElementById("viewKomentari").style.display = (naziv === "komentari") ? "block" : "none";
+  }
+
+  function prikaziPoruku(elementId, tekst, tip) {
+    const el = document.getElementById(elementId);
+    if (!tekst) {
+      el.className = "status-banner";
+      el.textContent = "";
+      return;
+    }
     el.textContent = tekst;
     el.className = "status-banner " + (tip === "ok" ? "status-ok" : tip === "err" ? "status-err" : "status-info");
   }
 
+  function escapeHtml(tekst) {
+    return (tekst || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // --- 1. PRIJAVA ---
+  async function prijaviSe() {
+    const select = document.getElementById("partnerSelect");
+    const partnerId = parseInt(select.value, 10);
+    const partnerNaziv = select.options[select.selectedIndex].text;
+    const lozinka = document.getElementById("lozinka").value;
+
+    if (!lozinka) {
+      prikaziPoruku("porukaLogin", "⚠️ Molimo upišite lozinku.", "err");
+      return;
+    }
+
+    const btn = document.getElementById("btnPrijava");
+    btn.disabled = true;
+    prikaziPoruku("porukaLogin", "⏳ Provjeravam podatke...", "info");
+
+    try {
+      const resp = await fetch(`${SERVER_URL}/prijava?partner_id=${partnerId}&lozinka=${encodeURIComponent(lozinka)}`, {
+        method: "POST",
+        headers: { "ngrok-skip-browser-warning": "true" }
+      });
+
+      if (!resp.ok) {
+        prikaziPoruku("porukaLogin", "❌ Kriva lozinka za odabranog korisnika.", "err");
+        btn.disabled = false;
+        return;
+      }
+
+      const data = await resp.json();
+      sesija = {
+        partnerId,
+        partnerNaziv,
+        lozinka,
+        isAdmin: data.is_admin
+      };
+
+      const oznakaTekst = sesija.isAdmin
+        ? `🛡️ Administrator (${partnerNaziv})`
+        : `👤 Kooperant: ${partnerNaziv} (ID: ${partnerId})`;
+
+      const badges = [
+        document.getElementById("dashKorisnikBadge"),
+        document.getElementById("naloziKorisnikBadge"),
+        document.getElementById("komentariKorisnikBadge")
+      ];
+
+      badges.forEach(b => {
+        b.textContent = oznakaTekst;
+        if (sesija.isAdmin) b.classList.add("badge-admin");
+        else b.classList.remove("badge-admin");
+      });
+
+      prikaziPoruku("porukaLogin", "", "");
+      btn.disabled = false;
+      prikaziPogled("dashboard");
+    } catch (err) {
+      prikaziPoruku("porukaLogin", "❌ Server trenutno nije dostupan. Provjerite je li računalo u uredu uključeno.", "err");
+      btn.disabled = false;
+    }
+  }
+
+  // --- 2. NAVIGACIJA DASHBOARD <-> MODULI ---
+  function otvoriRadneNaloge() {
+    prikaziPogled("nalozi");
+    ucitajNaloge();
+  }
+
+  function otvoriKomentare() {
+    prikaziPogled("komentari");
+    ucitajKomentare();
+  }
+
+  function povratakNaDashboard() {
+    if (izmijenjeniIdovi.size > 0) {
+      if (!confirm(`Imate ${izmijenjeniIdovi.size} nespremljenih promjena!\n\nŽelite li ih odbaciti i vratiti se na glavni izbornik?`)) {
+        return;
+      }
+    }
+    izmijenjeniIdovi.clear();
+    pocetnoStanje = {};
+    prikaziPogled("dashboard");
+  }
+
+  function zatvoriIOdjavi() {
+    if (izmijenjeniIdovi.size > 0) {
+      if (!confirm(`Imate ${izmijenjeniIdovi.size} nespremljenih promjena!\n\nJeste li sigurni da želite zatvoriti pregled i odjaviti se bez spremanja?`)) {
+        return;
+      }
+    }
+
+    sesija = { partnerId: null, partnerNaziv: "", lozinka: "", isAdmin: false };
+    pocetnoStanje = {};
+    izmijenjeniIdovi.clear();
+    document.getElementById("tijeloTablice").innerHTML = "";
+    document.getElementById("tijeloKomentara").innerHTML = "";
+    document.getElementById("komentarNaslov").value = "";
+    document.getElementById("komentarTekst").value = "";
+    document.getElementById("lozinka").value = "";
+    prikaziPogled("login");
+    prikaziPoruku("porukaLogin", "🔒 Uspješno ste zatvorili sustav. Za ponovni rad prijavite se ponovno.", "info");
+  }
+
+  // --- 3. RADNI NALOZI LOGIKA ---
   function provjeriPromjene(id) {
     const trenutniStatus = document.getElementById(`status-${id}`).checked;
     const trenutnaNapomena = document.getElementById(`napomena-${id}`).value;
@@ -287,25 +675,15 @@
       }
     }
 
-    const select = document.getElementById("partnerSelect");
-    const partnerId = parseInt(select.value, 10);
-    const partnerNaziv = select.options[select.selectedIndex].text;
-    const lozinka = document.getElementById("lozinka").value;
-
-    if (!lozinka) {
-      prikaziPoruku("⚠️ Molimo upišite lozinku.", "err");
-      return;
-    }
-
-    prikaziPoruku("⏳ Učitavam podatke iz baze...", "info");
+    prikaziPoruku("porukaNalozi", "⏳ Učitavam podatke iz baze...", "info");
 
     try {
-      const resp = await fetch(`${SERVER_URL}/nalozi?partner_id=${partnerId}&lozinka=${encodeURIComponent(lozinka)}`, {
+      const resp = await fetch(`${SERVER_URL}/nalozi?partner_id=${sesija.partnerId}&lozinka=${encodeURIComponent(sesija.lozinka)}`, {
         headers: { "ngrok-skip-browser-warning": "true" }
       });
 
       if (!resp.ok) {
-        prikaziPoruku("❌ Kriva lozinka za odabranog kooperanta.", "err");
+        prikaziPoruku("porukaNalozi", "❌ Greška pri autorizaciji. Odjavite se i prijavite ponovno.", "err");
         return;
       }
 
@@ -321,36 +699,31 @@
         const tr = document.createElement("tr");
         tr.id = `row-${red.id}`;
         tr.innerHTML = `
-          <td><strong>${red.rn_id}</strong></td>
-          <td>${red.oznaka}</td>
+          <td><strong>${escapeHtml(String(red.rn_id))}</strong></td>
+          <td>${escapeHtml(red.oznaka)}</td>
           <td class="check-cell">
             <input type="checkbox" id="status-${red.id}" ${red.status ? "checked" : ""} onchange="provjeriPromjene(${red.id})">
           </td>
           <td>
-            <input type="text" class="napomena-input" id="napomena-${red.id}" value="${red.napomena.replace(/"/g, '&quot;')}" oninput="provjeriPromjene(${red.id})" placeholder="Upiši napomenu...">
+            <input type="text" class="napomena-input" id="napomena-${red.id}" value="${escapeHtml(red.napomena)}" oninput="provjeriPromjene(${red.id})" placeholder="Upiši napomenu...">
           </td>
         `;
         tbody.appendChild(tr);
       });
 
-      document.getElementById("aktivniKorisnik").textContent = `👤 Kooperant: ${partnerNaziv} (ID: ${partnerId})`;
-      document.getElementById("tablica").style.display = "table";
-      document.getElementById("toolbar").style.display = "flex";
       azurirajToolbar();
-      prikaziPoruku(`✅ Učitano ukupno ${podaci.length} radnih naloga.`, "ok");
+      prikaziPoruku("porukaNalozi", `✅ Učitano ukupno ${podaci.length} radnih naloga.`, "ok");
     } catch (err) {
-      prikaziPoruku("❌ Server trenutno nije dostupan. Provjerite je li računalo u uredu uključeno.", "err");
+      prikaziPoruku("porukaNalozi", "❌ Server trenutno nije dostupan.", "err");
     }
   }
 
   async function spremiSvePromjene() {
     if (izmijenjeniIdovi.size === 0) return;
 
-    const partnerId = parseInt(document.getElementById("partnerSelect").value, 10);
-    const lozinka = document.getElementById("lozinka").value;
     const btnSpremi = document.getElementById("btnSpremiSve");
     btnSpremi.disabled = true;
-    prikaziPoruku("⏳ Spremam sve promjene u bazu...", "info");
+    prikaziPoruku("porukaNalozi", "⏳ Spremam sve promjene u bazu...", "info");
 
     let uspjesno = 0;
     let greske = 0;
@@ -366,7 +739,13 @@
             "Content-Type": "application/json",
             "ngrok-skip-browser-warning": "true"
           },
-          body: JSON.stringify({ id, status, napomena, partner_id: partnerId, lozinka })
+          body: JSON.stringify({
+            id,
+            status,
+            napomena,
+            partner_id: sesija.partnerId,
+            lozinka: sesija.lozinka
+          })
         });
 
         if (resp.ok) {
@@ -385,25 +764,101 @@
     azurirajToolbar();
 
     if (greske === 0) {
-      prikaziPoruku(`✅ Uspješno spremljeno u bazu (${uspjesno} izmijenjenih stavki)!`, "ok");
+      prikaziPoruku("porukaNalozi", `✅ Uspješno spremljeno u bazu (${uspjesno} izmijenjenih stavki)!`, "ok");
     } else {
-      prikaziPoruku(`⚠️ Spremljeno: ${uspjesno}, greške: ${greske}. Pokušajte ponovno.`, "err");
+      prikaziPoruku("porukaNalozi", `⚠️ Spremljeno: ${uspjesno}, greške: ${greske}. Pokušajte ponovno.`, "err");
     }
   }
 
-  function zatvoriPregled() {
-    if (izmijenjeniIdovi.size > 0) {
-      const potvrda = confirm(`Imate ${izmijenjeniIdovi.size} nespremljenih promjena!\n\nJeste li sigurni da želite zatvoriti pregled bez spremanja?`);
-      if (!potvrda) return;
+  // --- 4. NAPOMENE I KOMENTARI LOGIKA ---
+  async function ucitajKomentare() {
+    prikaziPoruku("porukaKomentari", "⏳ Učitavam zapise iz baze...", "info");
+
+    try {
+      const resp = await fetch(`${SERVER_URL}/komentari?partner_id=${sesija.partnerId}&lozinka=${encodeURIComponent(sesija.lozinka)}`, {
+        headers: { "ngrok-skip-browser-warning": "true" }
+      });
+
+      if (!resp.ok) {
+        prikaziPoruku("porukaKomentari", "❌ Greška pri dohvaćanju zapisa.", "err");
+        return;
+      }
+
+      const lista = await resp.json();
+      const tbody = document.getElementById("tijeloKomentara");
+      tbody.innerHTML = "";
+
+      if (lista.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted); padding:20px;">Još nema upisanih napomena ili komentara.</td></tr>`;
+      } else {
+        lista.forEach(item => {
+          const tr = document.createElement("tr");
+          if (item.is_admin) {
+            tr.classList.add("row-admin-msg");
+          }
+
+          const badgeHtml = item.is_admin
+            ? `<span class="badge-sender badge-sender-admin">🛡️ ${escapeHtml(item.partner)}</span>`
+            : `<span class="badge-sender">${escapeHtml(item.partner)}</span>`;
+
+          tr.innerHTML = `
+            <td style="white-space:nowrap; font-size:0.88rem; color:var(--muted);">${escapeHtml(item.datum)}</td>
+            <td>${badgeHtml}</td>
+            <td><strong>${escapeHtml(item.naslov || "—")}</strong></td>
+            <td class="comment-text-cell">${escapeHtml(item.tekst)}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      prikaziPoruku("porukaKomentari", `✅ Prikazano ${lista.length} zapisa.`, "ok");
+    } catch (err) {
+      prikaziPoruku("porukaKomentari", "❌ Server trenutno nije dostupan.", "err");
+    }
+  }
+
+  async function spremiNoviKomentar() {
+    const naslov = document.getElementById("komentarNaslov").value.trim();
+    const tekst = document.getElementById("komentarTekst").value.trim();
+
+    if (!tekst) {
+      prikaziPoruku("porukaKomentari", "⚠️ Molimo upišite tekst napomene prije spremanja.", "err");
+      return;
     }
 
-    document.getElementById("tablica").style.display = "none";
-    document.getElementById("toolbar").style.display = "none";
-    document.getElementById("tijeloTablice").innerHTML = "";
-    document.getElementById("lozinka").value = "";
-    pocetnoStanje = {};
-    izmijenjeniIdovi.clear();
-    prikaziPoruku("🔒 Pregled je zatvoren. Za ponovni rad odaberite kooperanta i upišite lozinku.", "info");
+    const btn = document.getElementById("btnSpremiKomentar");
+    btn.disabled = true;
+    prikaziPoruku("porukaKomentari", "⏳ Spremam novi zapis u Access bazu...", "info");
+
+    try {
+      const resp = await fetch(`${SERVER_URL}/komentari`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "ngrok-skip-browser-warning": "true"
+        },
+        body: JSON.stringify({
+          naslov,
+          tekst,
+          partner_id: sesija.partnerId,
+          lozinka: sesija.lozinka
+        })
+      });
+
+      if (resp.ok) {
+        document.getElementById("komentarNaslov").value = "";
+        document.getElementById("komentarTekst").value = "";
+        btn.disabled = false;
+        await ucitajKomentare();
+        prikaziPoruku("porukaKomentari", "✅ Novi zapis je uspješno dodan u tablicu KomentariGitHubPage!", "ok");
+      } else {
+        btn.disabled = false;
+        prikaziPoruku("porukaKomentari", "❌ Greška pri spremanju zapisa u bazu.", "err");
+      }
+    } catch (err) {
+      btn.disabled = false;
+      prikaziPoruku("porukaKomentari", "❌ Server trenutno nije dostupan.", "err");
+    }
   }
 
   window.addEventListener("beforeunload", (e) => {
